@@ -12,8 +12,10 @@ Provider-agnostic sales tax plugin for **Node.js**, **Next.js**, and **React** a
 
 ## Installation
 
+Install directly from GitHub:
+
 ```bash
-npm install auto-sales-tax
+npm install github:itshifter/fix-sales-tax-automatically
 ```
 
 ## Quickstart (Node.js / Server)

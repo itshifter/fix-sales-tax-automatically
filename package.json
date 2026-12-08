@@ -34,6 +34,7 @@
   ],
   "scripts": {
     "build": "tsup",
+    "prepare": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -66,5 +67,9 @@
     "nextjs",
     "react"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/itshifter/fix-sales-tax-automatically.git"
+  },
   "license": "MIT"
 }
