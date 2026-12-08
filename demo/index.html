@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>auto-sales-tax — Demo Storefront Checkout</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --border: #e2e6ef;
+      --text: #161b26;
+      --muted: #5c667a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 24px 48px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 650;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .item-row:first-of-type { border-top: none; padding-top: 4px; }
+    .item-row:last-of-type { padding-bottom: 4px; }
+
+    .item-title { font-weight: 600; font-size: 0.95rem; }
+    .item-meta { font-size: 0.82rem; color: var(--muted); }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .qty-controls button {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: #f9fafb;
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .qty-controls button:hover { background: #eef1f6; }
+
+    .qty-controls span {
+      min-width: 28px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      font-weight: 550;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .badge.cached {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .badge.exempt {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .badge.loading {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .error-banner {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .summary-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-row.muted { color: var(--muted); }
+
+    .summary-row.total {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      margin: 18px 0 8px;
+      font-size: 0.85rem;
+      font-weight: 650;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:last-child, td:last-child,
+    th:nth-child(n+2), td:nth-child(n+2) {
+      text-align: right;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    .jurisdiction-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.86rem;
+    }
+
+    .jurisdiction-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    details {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    pre {
+      margin: 10px 0 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>Demo Storefront Checkout</span>
+        <span class="brand-tag">auto-sales-tax</span>
+      </div>
+      <div class="item-meta">Live calculation via <code>POST /api/tax/calculate</code></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stack">
+      <section class="card">
+        <h2>Cart Items</h2>
+        <div id="cart-items"></div>
+      </section>
+
+      <section class="card">
+        <h2>Order Adjustments</h2>
+        <div class="form-grid">
+          <label class="field">
+            Order Discount ($)
+            <input id="order-discount" type="number" min="0" step="0.01" value="5.00" />
+          </label>
+          <label class="field">
+            Shipping ($)
+            <input id="shipping" type="number" min="0" step="0.01" value="8.00" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Shipping Address &amp; Tax Options</h2>
+        <div class="form-grid-3">
+          <label class="field">
+            Country
+            <input id="country" type="text" value="United States" />
+          </label>
+          <label class="field">
+            State
+            <input id="state" type="text" value="California" />
+          </label>
+          <label class="field">
+            Postal Code / ZIP
+            <input id="postal-code" type="text" value="90210-1234" />
+          </label>
+        </div>
+
+        <div class="presets">
+          <button type="button" class="preset-btn" data-state="California" data-zip="90210-1234">CA 90210 (9.5% ZIP)</button>
+          <button type="button" class="preset-btn" data-state="TX" data-zip="">TX (6.25% + tax ship)</button>
+          <button type="button" class="preset-btn" data-state="NY" data-zip="10001">NY 10001 (8.875% + tax ship)</button>
+          <button type="button" class="preset-btn" data-state="OR" data-zip="">OR (0% tax)</button>
+          <button type="button" class="preset-btn" data-state="FL" data-zip="">FL (6% + tax ship)</button>
+        </div>
+
+        <div class="options-list">
+          <label class="checkbox-label">
+            <input id="customer-exempt" type="checkbox" />
+            Customer Tax Exempt
+          </label>
+          <label class="checkbox-label">
+            <input id="nexus-only" type="checkbox" />
+            Enforce Nexus (CA, NY, TX only)
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <aside class="card">
+      <h2>Order Summary</h2>
+      <div class="badges" id="badges"></div>
+      <div class="error-banner" id="error-banner"></div>
+
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong id="val-subtotal">$0.00</strong>
+        </div>
+        <div class="summary-row muted">
+          <span>Order Discount</span>
+          <span id="val-discount">-$0.00</span>
+        </div>
+        <div class="summary-row muted">
+          <span>Taxable Subtotal</span>
+          <span id="val-taxable-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span id="val-shipping">$0.00</span>
+        </div>
+        <div class="summary-row muted">
+          <span>Shipping Tax</span>
+          <span id="val-shipping-tax">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Sales Tax <span id="val-rate" class="item-meta"></span></span>
+          <strong id="val-tax">$0.00</strong>
+        </div>
+        <div class="summary-row total">
+          <span>Grand Total</span>
+          <span id="val-total">$0.00</span>
+        </div>
+      </div>
+
+      <div class="section-subtitle">Jurisdictions</div>
+      <ul class="jurisdiction-list" id="jurisdictions"></ul>
+
+      <div class="section-subtitle">Line-Item Tax Breakdown</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Subtotal</th>
+            <th>Discount</th>
+            <th>Taxable</th>
+            <th>Tax</th>
+          </tr>
+        </thead>
+        <tbody id="line-items-body"></tbody>
+      </table>
+
+      <details>
+        <summary>Raw JSON Response</summary>
+        <pre id="raw-json">{}</pre>
+      </details>
+    </aside>
+  </main>
+
+  <script>
+    const catalog = [
+      { id: 'shirt', name: 'Cotton T-Shirt', unitPriceCents: 2500, quantity: 2, taxable: true },
+      { id: 'ebook', name: 'Digital E-Book', unitPriceCents: 1500, quantity: 1, taxable: false },
+      { id: 'mug', name: 'Ceramic Mug', unitPriceCents: 1850, quantity: 0, taxable: true },
+    ];
+
+    const fmt = (cents) => `$${(cents / 100).toFixed(2)}`;
+
+    const cartEl = document.getElementById('cart-items');
+    const discountEl = document.getElementById('order-discount');
+    const shippingEl = document.getElementById('shipping');
+    const countryEl = document.getElementById('country');
+    const stateEl = document.getElementById('state');
+    const zipEl = document.getElementById('postal-code');
+    const exemptEl = document.getElementById('customer-exempt');
+    const nexusEl = document.getElementById('nexus-only');
+
+    const badgesEl = document.getElementById('badges');
+    const errorEl = document.getElementById('error-banner');
+    const jurisdictionsEl = document.getElementById('jurisdictions');
+    const lineItemsBodyEl = document.getElementById('line-items-body');
+    const rawJsonEl = document.getElementById('raw-json');
+
+    let debounceTimer = null;
+    let activeController = null;
+
+    function renderCart() {
+      cartEl.innerHTML = '';
+      for (const item of catalog) {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <div>
+            <div class="item-title">${item.name}</div>
+            <div class="item-meta">${fmt(item.unitPriceCents)} each &middot; ID: <code>${item.id}</code></div>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" ${item.taxable ? 'checked' : ''} data-taxable="${item.id}" />
+            Taxable
+          </label>
+          <div class="qty-controls">
+            <button type="button" data-dec="${item.id}" aria-label="Decrease ${item.name}">-</button>
+            <span>${item.quantity}</span>
+            <button type="button" data-inc="${item.id}" aria-label="Increase ${item.name}">+</button>
+          </div>
+        `;
+        cartEl.appendChild(row);
+      }
+    }
+
+    cartEl.addEventListener('click', (e) => {
+      const decId = e.target.getAttribute('data-dec');
+      const incId = e.target.getAttribute('data-inc');
+      if (decId) {
+        const item = catalog.find((i) => i.id === decId);
+        if (item && item.quantity > 0) {
+          item.quantity -= 1;
+          renderCart();
+          scheduleCalculate();
+        }
+      } else if (incId) {
+        const item = catalog.find((i) => i.id === incId);
+        if (item) {
+          item.quantity += 1;
+          renderCart();
+          scheduleCalculate();
+        }
+      }
+    });
+
+    cartEl.addEventListener('change', (e) => {
+      const taxId = e.target.getAttribute('data-taxable');
+      if (taxId) {
+        const item = catalog.find((i) => i.id === taxId);
+        if (item) {
+          item.taxable = e.target.checked;
+          scheduleCalculate();
+        }
+      }
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        countryEl.value = 'United States';
+        stateEl.value = btn.getAttribute('data-state') || '';
+        zipEl.value = btn.getAttribute('data-zip') || '';
+        scheduleCalculate();
+      });
+    });
+
+    [discountEl, shippingEl, countryEl, stateEl, zipEl, exemptEl, nexusEl].forEach((el) => {
+      el.addEventListener('input', scheduleCalculate);
+      el.addEventListener('change', scheduleCalculate);
+    });
+
+    function scheduleCalculate() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(calculateTax, 150);
+    }
+
+    async function calculateTax() {
+      if (activeController) {
+        activeController.abort();
+      }
+      activeController = new AbortController();
+
+      const items = catalog
+        .filter((i) => i.quantity > 0)
+        .map((i) => ({
+          id: i.id,
+          quantity: i.quantity,
+          unitPriceCents: i.unitPriceCents,
+          taxable: i.taxable,
+          description: i.name,
+        }));
+
+      if (items.length === 0) {
+        errorEl.style.display = 'block';
+        errorEl.textContent = 'Add at least 1 item to calculate sales tax.';
+        return;
+      }
+
+      const payload = {
+        items,
+        orderDiscountCents: Math.max(0, Math.round((Number(discountEl.value) || 0) * 100)),
+        shippingCents: Math.max(0, Math.round((Number(shippingEl.value) || 0) * 100)),
+        customerTaxExempt: exemptEl.checked,
+        shippingAddress: {
+          country: countryEl.value.trim(),
+          state: stateEl.value.trim() || undefined,
+          postalCode: zipEl.value.trim() || undefined,
+        },
+      };
+
+      const endpoint = nexusEl.checked
+        ? '/api/tax/calculate?nexusOnly=true'
+        : '/api/tax/calculate';
+
+      badgesEl.innerHTML = '<span class="badge loading">Calculating...</span>';
+      errorEl.style.display = 'none';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: activeController.signal,
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
+
+        renderResult(data);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        badgesEl.innerHTML = '';
+        errorEl.style.display = 'block';
+        errorEl.textContent = err.message || 'Failed to calculate tax.';
+      }
+    }
+
+    function renderResult(data) {
+      const badges = [`<span class="badge">Provider: ${data.provider}</span>`];
+      if (data.cached) {
+        badges.push('<span class="badge cached">Cached</span>');
+      }
+      if (data.exemptReason) {
+        badges.push(`<span class="badge exempt">Exempt: ${data.exemptReason}</span>`);
+      }
+      badgesEl.innerHTML = badges.join('');
+
+      document.getElementById('val-subtotal').textContent = fmt(data.subtotalCents);
+      document.getElementById('val-discount').textContent = `-${fmt(data.discountCents)}`;
+      document.getElementById('val-taxable-subtotal').textContent = fmt(data.taxableSubtotalCents);
+      document.getElementById('val-shipping').textContent = fmt(data.shippingCents);
+      document.getElementById('val-shipping-tax').textContent = fmt(data.shippingTaxCents);
+      document.getElementById('val-rate').textContent = `(${(data.effectiveRate * 100).toFixed(2)}%)`;
+      document.getElementById('val-tax').textContent = fmt(data.taxCents);
+      document.getElementById('val-total').textContent = fmt(data.totalCents);
+
+      if (data.jurisdictions && data.jurisdictions.length > 0) {
+        jurisdictionsEl.innerHTML = data.jurisdictions
+          .map(
+            (j) =>
+              `<li><span>${j.name} (${j.type}, ${(j.rate * 100).toFixed(3)}%)</span><strong>${fmt(j.taxCents)}</strong></li>`
+          )
+          .join('');
+      } else {
+        jurisdictionsEl.innerHTML = '<li class="item-meta">No tax jurisdictions applied</li>';
+      }
+
+      lineItemsBodyEl.innerHTML = (data.lineItems || [])
+        .map(
+          (li) => `
+            <tr>
+              <td><code>${li.id}</code>${li.taxable ? '' : ' <span class="item-meta">(exempt)</span>'}</td>
+              <td>${fmt(li.subtotalCents)}</td>
+              <td>-${fmt(li.discountCents)}</td>
+              <td>${fmt(li.taxableAmountCents)}</td>
+              <td><strong>${fmt(li.taxCents)}</strong></td>
+            </tr>
+          `
+        )
+        .join('');
+
+      rawJsonEl.textContent = JSON.stringify(data, null, 2);
+    }
+
+    renderCart();
+    calculateTax();
+  </script>
+</body>
+</html>
